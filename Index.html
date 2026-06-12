@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Franco Hook Trainer</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+background:radial-gradient(circle at top, #0a0a1f, #000);
+color:white;
+font-family:Arial;
+overflow:hidden;
+}
+
+/* MENU */
+#menu{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+button{
+border:0;
+color:white;
+font-weight:bold;
+padding:12px 20px;
+margin:6px;
+border-radius:18px;
+}
+
+/* MODE */
+.normal{background:linear-gradient(135deg,#008cff,#003b99);}
+.hard{background:linear-gradient(135deg,#ff003c,#800000);}
+.impossible{background:linear-gradient(135deg,#ff7700,#ff0000,#000);}
+
+/* SKIN */
+.skin{width:180px;}
+.basic{background:linear-gradient(135deg,#777,#ddd);}
+.elite{background:linear-gradient(135deg,#00eaff,#001020);}
+.epic{background:linear-gradient(135deg,#55ff55,#124d20);}
+.collector{background:linear-gradient(135deg,#fff000,#ff6500);}
+.legend{background:linear-gradient(135deg,#ff00cc,#220022);}
+
+/* GAME */
+#game{
+display:none;
+width:100vw;
+height:100vh;
+position:relative;
+overflow:hidden;
+}
+
+#bot{
+position:absolute;
+width:70px;
+height:70px;
+background:#e33;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+#franco{
+position:absolute;
+bottom:120px;
+left:50%;
+transform:translateX(-50%);
+font-size:40px;
+}
+
+/* JOYSTICK */
+#joy{
+position:absolute;
+bottom:30px;
+left:30px;
+width:140px;
+height:140px;
+background:#ffffff22;
+border-radius:50%;
+}
+
+#stick{
+position:absolute;
+width:55px;
+height:55px;
+background:#ffffffaa;
+border-radius:50%;
+left:42px;
+top:42px;
+}
+
+/* ROPE */
+#rope{
+position:absolute;
+display:none;
+height:12px;
+border-radius:20px;
+transform-origin:left center;
+}
+
+#hook{
+position:absolute;
+right:-45px;
+top:-20px;
+width:70px;
+height:60px;
+}
+
+.chain{
+position:absolute;
+left:-85px;
+top:25px;
+width:90px;
+height:12px;
+background:#aaa;
+border-radius:20px;
+}
+
+.hookBody{
+position:absolute;
+right:0;
+top:5px;
+width:45px;
+height:45px;
+border:9px solid #aaa;
+border-left:0;
+border-radius:0 35px 35px 0;
+}
+
+.hookEnd{
+position:absolute;
+right:-5px;
+bottom:0;
+width:20px;
+height:9px;
+background:#aaa;
+border-radius:10px;
+transform:rotate(35deg);
+}
+
+/* HITBOX */
+#hitbox{
+display:none;
+position:absolute;
+width:430px;
+height:30px;
+border:3px solid #00ff99;
+border-radius:20px;
+transform-origin:left center;
+}
+
+/* TEXT */
+#text{
+position:absolute;
+top:20px;
+width:100%;
+text-align:center;
+font-size:24px;
+}
+
+.catchAnim{
+animation:pop .7s;
+}
+
+@keyframes pop{
+0%{transform:scale(.5);opacity:0}
+50%{transform:scale(1.5);opacity:1}
+100%{opacity:0}
+}
+
+/* BACK BUTTON FIXED */
+#back{
+position:absolute;
+right:15px;
+top:15px;
+z-index:20;
+width:90px;
+height:45px;
+border-radius:18px;
+background:#006cff;
+border:2px solid #00c8ff;
+box-shadow:0 0 15px #008cff;
+overflow:hidden;
+}
+
+#back::before{
+content:"";
+position:absolute;
+width:80px;
+height:80px;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+border-radius:50%;
+background:conic-gradient(transparent,#ff003c,transparent,#ff003c);
+animation:spin 2s linear infinite;
+z-index:-1;
+}
+
+#back::after{
+content:"";
+position:absolute;
+inset:4px;
+background:#006cff;
+border-radius:14px;
+z-index:-1;
+}
+
+@keyframes spin{
+to{transform:translate(-50%,-50%) rotate(360deg);}
+}
+
+/* FOOTER */
+#footer{
+position:absolute;
+bottom:12px;
+width:100%;
+text-align:center;
+font-size:12px;
+color:#00ffcc;
+font-weight:bold;
+text-shadow:0 0 8px #00ffcc, 0 0 20px #0066ff;
+pointer-events:none;
+letter-spacing:1px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+
+<h1>⚓ Franco Hook Trainer</h1>
+
+<div id="level">
+<button class="normal" onclick="choose(2)">Normal</button>
+<button class="hard" onclick="choose(5)">Hard</button>
+<button class="impossible" onclick="choose(9)">Impossible</button>
+</div>
+
+<div id="skins" style="display:none">
+<button class="skin basic" onclick="start('basic')">🪝 Basic</button>
+<button class="skin elite" onclick="start('elite')">🪝 Elite</button>
+<button class="skin epic" onclick="start('epic')">🪝 Epic</button>
+<button class="skin collector" onclick="start('collector')">🪝 Collector</button>
+<button class="skin legend" onclick="start('legend')">🪝 Legend</button>
+</div>
+
+</div>
+
+<div id="game">
+
+<button id="back">Menu</button>
+
+<div id="text">Arahkan Hook</div>
+<div id="bot">BOT</div>
+<div id="franco">⚓</div>
+
+<div id="hitbox"></div>
+
+<div id="rope">
+<div id="hook">
+<div class="chain"></div>
+<div class="hookBody"></div>
+<div class="hookEnd"></div>
+</div>
+</div>
+
+<div id="joy">
+<div id="stick"></div>
+</div>
+
+<div id="footer">
+© 2026 C1yell Team • Franco Hook Trainer ⚓ | Victory Mindset Only 🗿🔥
+</div>
+
+</div>
+
+<script>
+
+let menu=document.getElementById("menu");
+let game=document.getElementById("game");
+let rope=document.getElementById("rope");
+let hook=document.getElementById("hook");
+let bot=document.getElementById("bot");
+let joy=document.getElementById("joy");
+let hitbox=document.getElementById("hitbox");
+let text=document.getElementById("text");
+
+let speed=4;
+let bx=300;
+let by=200;
+let angle=0;
+let hold=false;
+let cooldown=false;
+let pulling=false;
+
+function choose(x){
+speed=x;
+level.style.display="none";
+skins.style.display="block";
+}
+
+function start(s){
+menu.style.display="none";
+game.style.display="block";
+rope.className=s;
+hook.className=s;
+bx=innerWidth-200;
+}
+
+function move(){
+if(!pulling){
+bx+=speed;
+if(bx>innerWidth-80||bx<0) speed*=-1;
+}
+bot.style.left=bx+"px";
+bot.style.top=by+"px";
+requestAnimationFrame(move);
+}
+move();
+
+joy.addEventListener("touchstart",()=>{
+if(!cooldown) hold=true;
+});
+
+joy.addEventListener("touchmove",(e)=>{
+if(!hold)return;
+let r=joy.getBoundingClientRect();
+let x=e.touches[0].clientX-r.left-70;
+let y=e.touches[0].clientY-r.top-70;
+angle=Math.atan2(y,x);
+
+hitbox.style.display="block";
+hitbox.style.left="50%";
+hitbox.style.top="70%";
+hitbox.style.transform=`rotate(${angle}rad)`;
+});
+
+joy.addEventListener("touchend",()=>{
+if(!hold)return;
+hold=false;
+hitbox.style.display="none";
+throwHook();
+});
+
+function throwHook(){
+if(cooldown)return;
+cooldown=true;
+
+let len=0;
+let sx=innerWidth/2;
+let sy=innerHeight-160;
+
+rope.style.display="block";
+rope.style.left=sx+"px";
+rope.style.top=sy+"px";
+rope.style.transform=`rotate(${angle}rad)`;
+
+let t=setInterval(()=>{
+len+=25;
+rope.style.width=len+"px";
+
+let hx=sx+Math.cos(angle)*len;
+let hy=sy+Math.sin(angle)*len;
+
+if(Math.hypot(bx+35-hx,by+35-hy)<50){
+clearInterval(t);
+pull();
+}
+
+if(len>700){
+clearInterval(t);
+reset();
+}
+},25);
+}
+
+function pull(){
+pulling=true;
+text.innerHTML="🔥 CATCH!";
+text.classList.add("catchAnim");
+
+let a=setInterval(()=>{
+bx+=(innerWidth/2-35-bx)*.2;
+by+=(innerHeight-160-by)*.2;
+
+if(Math.abs(bx-(innerWidth/2-35))<5){
+clearInterval(a);
+reset();
+}
+},20);
+}
+
+function reset(){
+rope.style.display="none";
+
+setTimeout(()=>{
+cooldown=false;
+pulling=false;
+text.innerHTML="Arahkan Hook";
+bx=innerWidth-200;
+by=100+Math.random()*250;
+},700);
+}
+
+back.onclick=()=>{
+game.style.display="none";
+menu.style.display="flex";
+level.style.display="block";
+skins.style.display="none";
+rope.style.display="none";
+}
+
+</script>
+
+</body>
+</html>
